@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<title>Υπολογισμός Πάσχα</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 20px;
+  }
+  .container {
+    background: white;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    max-width: 520px;
+    width: 100%;
+  }
+  h1 {
+    color: #2c3e50;
+    text-align: center;
+    margin-top: 0;
+    font-size: 1.6em;
+  }
+  label {
+    display: block;
+    margin: 18px 0 6px;
+    color: #34495e;
+    font-weight: 600;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border: 2px solid #bdc3c7;
+    border-radius: 10px;
+    transition: border-color 0.2s;
+  }
+  input[type="number"]:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+  button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover { background: #5568d3; }
+  .result {
+    margin-top: 22px;
+    padding: 18px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    display: none;
+  }
+  .result h3 {
+    margin: 0 0 12px;
+    color: #2c3e50;
+    font-size: 1.1em;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 8px;
+  }
+  .result p {
+    margin: 10px 0;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .orthodox { color: #c0392b; }
+  .catholic { color: #27ae60; }
+  .error { color: #e74c3c; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🗓️ Υπολογισμός Πάσχα</h1>
+  <label for="year">Εισάγετε έτος:</label>
+  <input type="number" id="year" value="2025" min="1583" max="4099">
+  <button onclick="calculate()">Υπολογισμός</button>
+
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+  // Ορθόδοξο Πάσχα (αλγόριθμος Meeus-Julian, όπως στον αρχικό κώδικα)
+  function findEasterOrthodox(x) {
+    const a1 = x % 19;
+    const b1 = x % 4;
+    const c1 = x % 7;
+    const d1 = (19 * a1 + 15) % 30;
+    const e1 = (2 * b1 + 4 * c1 + 6 * d1 + 6) % 7;
+
+    let easter = 4 + d1 + e1;
+    if (easter > 30) {
+      easter -= 30;
+      return easter + " Μαΐου " + x;
+    }
+    return easter + " Απριλίου " + x;
+  }
+
+  // Καθολικό Πάσχα (Anonymous Gregorian algorithm)
+  function findEasterKatholiko(x) {
+    const a = x % 19;
+    const b = x % 4;
+    const c = x % 7;
+    const d = (19 * a + 24) % 30;
+    const e = (2 * b + 4 * c + 6 * d + 5) % 7;
+
+    if (d + e < 10) {
+      return (22 + d + e) + " Μαρτίου " + x;
+    } else {
+      let day = d + e - 9;
+      // Ειδικές περιπτώσεις του αλγορίθμου
+      if (day === 26) day = 19;
+      else if (day === 25 && d === 28 && e === 6 && a > 10) day = 18;
+      return day + " Απριλίου " + x;
+    }
+  }
+
+  function calculate() {
+    const year = parseInt(document.getElementById('year').value, 10);
+    const div = document.getElementById('result');
+
+    if (!year || year < 1583 || year > 4099) {
+      div.style.display = 'block';
+      div.innerHTML = '<p class="error">⚠️ Παρακαλώ εισάγετε έγκυρο έτος (1583 – 4099).</p>';
+      return;
+    }
+
+    const orthodox  = findEasterOrthodox(year);
+    const katholiko = findEasterKatholiko(year);
+
+    div.style.display = 'block';
+    div.innerHTML = `
+      <h3>Αποτελέσματα για το έτος ${year}</h3>
+      <p class="orthodox">☦️ <strong>Ορθόδοξο Πάσχα:</strong> ${orthodox}</p>
+      <p class="catholic">✝️ <strong>Καθολικό Πάσχα:</strong> ${katholiko}</p>
+    `;
+  }
+</script>
+</body>
+</html>
